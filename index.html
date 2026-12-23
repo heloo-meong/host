@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎛️ Panel Host - Worship Request</title>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="config.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -44,9 +41,7 @@
   }
   .stat-num { font-size: 1.8rem; font-weight: 700; color: #ffd93d; }
   .stat-label { font-size: 0.8rem; opacity: 0.8; margin-top: 4px; }
-  .toolbar {
-    display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
-  }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   button {
     padding: 10px 18px; border-radius: 8px; border: none;
     font-size: 0.9rem; font-weight: 600; cursor: pointer;
@@ -84,34 +79,32 @@
     cursor: pointer; font-size: 0.85rem;
   }
   .filter-btn.active { background: #ffd93d; color: #333; font-weight: 700; }
+  .notice {
+    background: rgba(255,193,7,0.2); border: 1px solid #ffc107;
+    padding: 10px 14px; border-radius: 8px; font-size: 0.82rem;
+    margin-bottom: 15px;
+  }
 </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
     <h1>🎛️ Panel Host</h1>
-    <div class="live-indicator">
-      <span class="dot"></span> LIVE
-    </div>
+    <div class="live-indicator"><span class="dot"></span> LIVE</div>
+  </div>
+
+  <div class="notice">
+    💡 <b>Mode Lokal:</b> Data tersimpan di browser ini. Jemaat yang request lewat HP sendiri <b>tidak akan masuk</b> ke sini — hanya request dari browser/tab yang sama. Untuk sinkron antar HP, perlu backend (Firebase/Supabase).
   </div>
 
   <div class="stats">
-    <div class="stat">
-      <div class="stat-num" id="statPending">0</div>
-      <div class="stat-label">Menunggu</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num" id="statDone">0</div>
-      <div class="stat-label">Selesai</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num" id="statTotal">0</div>
-      <div class="stat-label">Total</div>
-    </div>
+    <div class="stat"><div class="stat-num" id="statPending">0</div><div class="stat-label">Menunggu</div></div>
+    <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-label">Selesai</div></div>
+    <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total</div></div>
   </div>
 
   <div class="toolbar">
-    <button class="btn-danger" onclick="clearAll()">🗑️ Hapus Semua Request</button>
+    <button class="btn-danger" onclick="clearAll()">🗑️ Hapus Semua</button>
     <button class="btn-secondary" onclick="clearDone()">🧹 Hapus yang Selesai</button>
   </div>
 
@@ -125,8 +118,31 @@
 </div>
 
 <script>
+const STORAGE_KEY = 'worship_requests_v1';
 let currentFilter = 'all';
 let allRequests = [];
+let channel = null;
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (channel) channel.postMessage({ type: 'update', data });
+}
+
+if ('BroadcastChannel' in window) {
+  channel = new BroadcastChannel('worship_requests_channel');
+  channel.onmessage = (e) => {
+    if (e.data.type === 'update') { allRequests = e.data.data; render(); }
+  };
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY) { allRequests = loadData(); render(); }
+});
 
 function setFilter(f, btn) {
   currentFilter = f;
@@ -135,29 +151,33 @@ function setFilter(f, btn) {
   render();
 }
 
-function markDone(key) {
-  db.child(key).update({ status: 'done' });
+function markDone(id) {
+  const data = loadData();
+  const item = data.find(x => x.id === id);
+  if (item) { item.status = 'done'; saveData(data); allRequests = data; render(); }
 }
 
-function markPending(key) {
-  db.child(key).update({ status: 'pending' });
+function markPending(id) {
+  const data = loadData();
+  const item = data.find(x => x.id === id);
+  if (item) { item.status = 'pending'; saveData(data); allRequests = data; render(); }
 }
 
-function deleteRequest(key) {
-  if (confirm('Hapus request ini?')) db.child(key).remove();
+function deleteRequest(id) {
+  if (!confirm('Hapus request ini?')) return;
+  const data = loadData().filter(x => x.id !== id);
+  saveData(data); allRequests = data; render();
 }
 
 function clearAll() {
-  if (confirm('⚠️ Hapus SEMUA request? Tindakan tidak bisa dibatalkan.')) db.remove();
+  if (!confirm('⚠️ Hapus SEMUA request?')) return;
+  saveData([]); allRequests = []; render();
 }
 
 function clearDone() {
-  if (!confirm('Hapus semua request yang sudah selesai?')) return;
-  const updates = {};
-  allRequests.filter(r => r.status === 'done').forEach(r => {
-    updates[r.key] = null;
-  });
-  db.update(updates);
+  if (!confirm('Hapus semua yang sudah selesai?')) return;
+  const data = loadData().filter(x => x.status !== 'done');
+  saveData(data); allRequests = data; render();
 }
 
 function escapeHtml(text) {
@@ -197,20 +217,20 @@ function render() {
       </div>
       <div class="song-actions">
         ${s.status !== 'done'
-          ? `<button class="btn-done" onclick="markDone('${s.key}')">✓ Selesai</button>`
-          : `<button class="btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="markPending('${s.key}')">↺ Ulang</button>`}
-        <button class="btn-del" onclick="deleteRequest('${s.key}')">✕</button>
+          ? `<button class="btn-done" onclick="markDone(${s.id})">✓ Selesai</button>`
+          : `<button class="btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="markPending(${s.id})">↺ Ulang</button>`}
+        <button class="btn-del" onclick="deleteRequest(${s.id})">✕</button>
       </div>
     </div>
   `).join('');
 }
 
-db.on('value', snapshot => {
-  const data = snapshot.val() || {};
-  allRequests = Object.entries(data).map(([key, val]) => ({ key, ...val }));
-  allRequests.sort((a, b) => a.timestamp - b.timestamp);
-  render();
-});
+// Auto-refresh tiap 1 detik
+setInterval(() => { allRequests = loadData(); render(); }, 1000);
+
+// Init
+allRequests = loadData();
+render();
 </script>
 </body>
 </html>
