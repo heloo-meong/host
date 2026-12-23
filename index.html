@@ -3,99 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎛️ Panel Host - Worship Request</title>
+<title>🎛️ Panel Host</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
-    min-height: 100vh; padding: 20px; color: #fff;
+    font-family: system-ui, sans-serif;
+    background: #2c3e50; color: #fff;
+    min-height: 100vh; padding: 15px;
   }
-  .container { max-width: 900px; margin: 0 auto; }
-  .header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
-  }
-  h1 { font-size: 1.5rem; }
-  .live-indicator {
-    display: flex; align-items: center; gap: 8px;
-    background: rgba(78, 205, 196, 0.2); padding: 8px 16px;
-    border-radius: 30px; font-size: 0.85rem; font-weight: 600;
-  }
-  .dot {
-    width: 8px; height: 8px; background: #4ecdc4; border-radius: 50%;
-    animation: pulse 1.5s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(1.3); }
+  .container { max-width: 700px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 1.5rem; margin-bottom: 15px; }
+  .debug {
+    background: #000; color: #0f0; font-family: monospace;
+    font-size: 0.72rem; padding: 10px; border-radius: 8px;
+    margin-bottom: 15px; max-height: 120px; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-all;
   }
   .stats {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
-    margin-bottom: 20px;
-  }
-  .stat {
-    background: rgba(255,255,255,0.08); padding: 16px;
-    border-radius: 12px; text-align: center;
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-  .stat-num { font-size: 1.8rem; font-weight: 700; color: #ffd93d; }
-  .stat-label { font-size: 0.8rem; opacity: 0.8; margin-top: 4px; }
-  .toolbar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-  button {
-    padding: 10px 18px; border-radius: 8px; border: none;
-    font-size: 0.9rem; font-weight: 600; cursor: pointer;
-    transition: 0.3s; font-family: inherit;
-  }
-  .btn-danger { background: #e74c3c; color: #fff; }
-  .btn-danger:hover { background: #c0392b; }
-  .btn-secondary { background: #3498db; color: #fff; }
-  .btn-secondary:hover { background: #2980b9; }
-  .btn-done { background: #4ecdc4; color: #fff; padding: 6px 14px; font-size: 0.85rem; }
-  .btn-done:hover { background: #38b2a8; }
-  .btn-del { background: #e74c3c; color: #fff; padding: 6px 14px; font-size: 0.85rem; }
-  .btn-del:hover { background: #c0392b; }
-  .song-item {
-    background: rgba(255,255,255,0.08); padding: 16px;
-    border-radius: 12px; margin-bottom: 10px;
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 12px; border-left: 4px solid #ffd93d;
-    animation: slideIn 0.3s ease;
-  }
-  .song-item.done { border-left-color: #4ecdc4; opacity: 0.7; }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateX(-15px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-  .song-info { flex: 1; min-width: 0; }
-  .song-title { font-weight: 700; font-size: 1.05rem; word-break: break-word; }
-  .song-meta { font-size: 0.82rem; opacity: 0.8; margin-top: 4px; }
-  .song-actions { display: flex; gap: 6px; flex-shrink: 0; }
-  .empty { text-align: center; opacity: 0.5; padding: 40px; font-size: 1rem; }
-  .filter-tabs { display: flex; gap: 8px; margin-bottom: 15px; }
-  .filter-btn {
-    padding: 8px 16px; background: rgba(255,255,255,0.1);
-    color: #fff; border: none; border-radius: 20px;
-    cursor: pointer; font-size: 0.85rem;
-  }
-  .filter-btn.active { background: #ffd93d; color: #333; font-weight: 700; }
-  .notice {
-    background: rgba(255,193,7,0.2); border: 1px solid #ffc107;
-    padding: 10px 14px; border-radius: 8px; font-size: 0.82rem;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
     margin-bottom: 15px;
   }
+  .stat {
+    background: rgba(255,255,255,0.1); padding: 12px;
+    border-radius: 10px; text-align: center;
+  }
+  .stat-num { font-size: 1.6rem; font-weight: 700; color: #ffd93d; }
+  .stat-label { font-size: 0.75rem; opacity: 0.8; }
+  button {
+    padding: 8px 14px; border-radius: 8px; border: none;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .btn-danger { background: #e74c3c; color: #fff; margin-bottom: 15px; }
+  .btn-done { background: #4ecdc4; color: #fff; padding: 5px 10px; }
+  .btn-del { background: #e74c3c; color: #fff; padding: 5px 10px; }
+  .song-item {
+    background: rgba(255,255,255,0.1); padding: 12px;
+    border-radius: 10px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; border-left: 4px solid #ffd93d;
+  }
+  .song-item.done { border-left-color: #4ecdc4; opacity: 0.6; }
+  .song-info { flex: 1; min-width: 0; }
+  .song-title { font-weight: 700; word-break: break-word; }
+  .song-meta { font-size: 0.8rem; opacity: 0.8; margin-top: 3px; }
+  .song-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .empty { text-align: center; opacity: 0.5; padding: 30px; }
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="header">
-    <h1>🎛️ Panel Host</h1>
-    <div class="live-indicator"><span class="dot"></span> LIVE</div>
-  </div>
+  <h1>🎛️ Panel Host</h1>
 
-  <div class="notice">
-    💡 <b>Mode Lokal:</b> Data tersimpan di browser ini. Jemaat yang request lewat HP sendiri <b>tidak akan masuk</b> ke sini — hanya request dari browser/tab yang sama. Untuk sinkron antar HP, perlu backend (Firebase/Supabase).
-  </div>
+  <div class="debug" id="debug">Memulai...</div>
 
   <div class="stats">
     <div class="stat"><div class="stat-num" id="statPending">0</div><div class="stat-label">Menunggu</div></div>
@@ -103,81 +62,79 @@
     <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total</div></div>
   </div>
 
-  <div class="toolbar">
-    <button class="btn-danger" onclick="clearAll()">🗑️ Hapus Semua</button>
-    <button class="btn-secondary" onclick="clearDone()">🧹 Hapus yang Selesai</button>
-  </div>
-
-  <div class="filter-tabs">
-    <button class="filter-btn active" onclick="setFilter('all', this)">Semua</button>
-    <button class="filter-btn" onclick="setFilter('pending', this)">Menunggu</button>
-    <button class="filter-btn" onclick="setFilter('done', this)">Selesai</button>
-  </div>
+  <button class="btn-danger" onclick="clearAll()">🗑️ Hapus Semua</button>
 
   <div id="songList"></div>
 </div>
 
 <script>
-const STORAGE_KEY = 'worship_requests_v1';
-let currentFilter = 'all';
-let allRequests = [];
-let channel = null;
+const debugEl = document.getElementById('debug');
+let debugLines = [];
+function log(msg) {
+  const time = new Date().toLocaleTimeString('id-ID');
+  debugLines.push(`[${time}] ${msg}`);
+  if (debugLines.length > 20) debugLines.shift();
+  debugEl.textContent = debugLines.join('\n');
+}
+
+log('Script mulai');
+
+const KEY = 'worship_data_v1';
 
 function loadData() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
-  catch { return []; }
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    log('ERROR load: ' + e.message);
+    return [];
+  }
 }
 
 function saveData(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  if (channel) channel.postMessage({ type: 'update', data });
-}
-
-if ('BroadcastChannel' in window) {
-  channel = new BroadcastChannel('worship_requests_channel');
-  channel.onmessage = (e) => {
-    if (e.data.type === 'update') { allRequests = e.data.data; render(); }
-  };
-}
-
-window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY) { allRequests = loadData(); render(); }
-});
-
-function setFilter(f, btn) {
-  currentFilter = f;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    log('saveData: ' + data.length + ' item');
+  } catch (e) {
+    log('ERROR save: ' + e.message);
+  }
 }
 
 function markDone(id) {
+  log('markDone: ' + id);
   const data = loadData();
   const item = data.find(x => x.id === id);
-  if (item) { item.status = 'done'; saveData(data); allRequests = data; render(); }
+  if (item) {
+    item.status = 'done';
+    saveData(data);
+    render();
+  }
 }
 
 function markPending(id) {
+  log('markPending: ' + id);
   const data = loadData();
   const item = data.find(x => x.id === id);
-  if (item) { item.status = 'pending'; saveData(data); allRequests = data; render(); }
+  if (item) {
+    item.status = 'pending';
+    saveData(data);
+    render();
+  }
 }
 
 function deleteRequest(id) {
   if (!confirm('Hapus request ini?')) return;
+  log('delete: ' + id);
   const data = loadData().filter(x => x.id !== id);
-  saveData(data); allRequests = data; render();
+  saveData(data);
+  render();
 }
 
 function clearAll() {
-  if (!confirm('⚠️ Hapus SEMUA request?')) return;
-  saveData([]); allRequests = []; render();
-}
-
-function clearDone() {
-  if (!confirm('Hapus semua yang sudah selesai?')) return;
-  const data = loadData().filter(x => x.status !== 'done');
-  saveData(data); allRequests = data; render();
+  if (!confirm('Hapus SEMUA request?')) return;
+  log('clearAll');
+  saveData([]);
+  render();
 }
 
 function escapeHtml(text) {
@@ -187,49 +144,47 @@ function escapeHtml(text) {
 }
 
 function render() {
-  const pending = allRequests.filter(r => r.status !== 'done');
-  const done = allRequests.filter(r => r.status === 'done');
+  const data = loadData();
+  data.sort((a, b) => a.timestamp - b.timestamp);
+
+  const pending = data.filter(r => r.status !== 'done');
+  const done = data.filter(r => r.status === 'done');
 
   document.getElementById('statPending').textContent = pending.length;
   document.getElementById('statDone').textContent = done.length;
-  document.getElementById('statTotal').textContent = allRequests.length;
-
-  let list;
-  if (currentFilter === 'pending') list = pending;
-  else if (currentFilter === 'done') list = done;
-  else list = [...pending, ...done];
+  document.getElementById('statTotal').textContent = data.length;
 
   const listEl = document.getElementById('songList');
-  if (list.length === 0) {
-    listEl.innerHTML = '<div class="empty">Belum ada request di kategori ini.</div>';
+  if (data.length === 0) {
+    listEl.innerHTML = '<div class="empty">Belum ada request</div>';
     return;
   }
 
-  listEl.innerHTML = list.map(s => `
-    <div class="song-item ${s.status === 'done' ? 'done' : ''}">
-      <div class="song-info">
-        <div class="song-title">${escapeHtml(s.title)}</div>
-        <div class="song-meta">
-          ${s.artist ? '🎤 ' + escapeHtml(s.artist) : ''}
-          ${s.note ? ' • 💬 ' + escapeHtml(s.note) : ''}
-          • 🕐 ${new Date(s.timestamp).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})}
-        </div>
-      </div>
-      <div class="song-actions">
-        ${s.status !== 'done'
-          ? `<button class="btn-done" onclick="markDone(${s.id})">✓ Selesai</button>`
-          : `<button class="btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="markPending(${s.id})">↺ Ulang</button>`}
-        <button class="btn-del" onclick="deleteRequest(${s.id})">✕</button>
-      </div>
-    </div>
-  `).join('');
+  const ordered = pending.concat(done);
+  listEl.innerHTML = ordered.map(s => {
+    const title = escapeHtml(s.title);
+    const artist = s.artist ? '🎤 ' + escapeHtml(s.artist) : '';
+    const note = s.note ? ' • 💬 ' + escapeHtml(s.note) : '';
+    const time = new Date(s.timestamp).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+    const doneClass = s.status === 'done' ? ' done' : '';
+    const actionBtn = s.status !== 'done'
+      ? '<button class="btn-done" onclick="markDone(' + s.id + ')">✓</button>'
+      : '<button class="btn-done" style="background:#3498db" onclick="markPending(' + s.id + ')">↺</button>';
+    return '<div class="song-item' + doneClass + '">' +
+      '<div class="song-info">' +
+        '<div class="song-title">' + title + '</div>' +
+        '<div class="song-meta">' + artist + note + ' • 🕐 ' + time + '</div>' +
+      '</div>' +
+      '<div class="song-actions">' + actionBtn +
+        '<button class="btn-del" onclick="deleteRequest(' + s.id + ')">✕</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
 }
 
-// Auto-refresh tiap 1 detik
-setInterval(() => { allRequests = loadData(); render(); }, 1000);
+setInterval(render, 1000);
 
-// Init
-allRequests = loadData();
+log('Init selesai. Siap.');
 render();
 </script>
 </body>
